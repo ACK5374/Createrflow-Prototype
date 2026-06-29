@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>CreatorFlow – Produktprototyp</title>
+  <style>
+    :root{
+      --bg:#f5f5f7;
+      --surface:rgba(255,255,255,.84);
+      --surface-solid:#ffffff;
+      --surface-soft:#f7f7f9;
+      --text:#1d1d1f;
+      --muted:#6e6e73;
+      --line:rgba(29,29,31,.11);
+      --blue:#1f47d7;
+      --blue-2:#4f7df3;
+      --purple:#7b39f4;
+      --brand-gradient:linear-gradient(90deg,#1f47d7 0%,#2d57e5 38%,#6f3df0 72%,#9b40f8 100%);
+      --brand-gradient-soft:linear-gradient(135deg,#244bd8 0%,#5d48ec 58%,#8b42f8 100%);
+      --blue-soft:#eef3ff;
+      --purple-soft:#f3eeff;
+      --green:#158463;
+      --green-soft:#e9f7f1;
+      --orange:#d66b13;
+      --orange-soft:#fff2e7;
+      --red:#d84141;
+      --shadow:0 20px 60px rgba(0,0,0,.09);
+      --shadow-soft:0 8px 28px rgba(0,0,0,.06);
+      --radius-xl:28px;
+      --radius-lg:20px;
+      --radius-md:14px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Inter,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 14% 10%, rgba(111,61,240,.09), transparent 23%),
+        radial-gradient(circle at 82% 4%, rgba(31,71,215,.10), transparent 26%),
+        linear-gradient(180deg,#fbfbfe 0%, #f5f6fb 100%);
+      -webkit-font-smoothing:antialiased;
+      overflow:hidden;
+      position:relative;
+    }
+    body:before,
+    body:after{
+      content:"";position:fixed;pointer-events:none;z-index:0;opacity:.28;
+      width:360px;height:110px;background-repeat:no-repeat;background-size:contain;
+      background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 110"><path d="M0 55 C60 20, 120 90, 180 55 S300 20, 360 55" fill="none" stroke="%234f67ee" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="0.1 7"/></svg>');
+    }
+    body:before{top:18px;left:18px;transform:scale(1.03)}
+    body:after{top:22px;right:10px;transform:scaleX(-1)}
+    button,select,textarea{font:inherit}
+    button{cursor:pointer}
+    svg{display:block}
+
+    .app{
+      height:100vh;
+      display:grid;
+      grid-template-columns:276px minmax(0,1fr);
+    }
+
+    /* Sidebar */
+    .sidebar{
+      background:rgba(246,246,248,.88);
+      border-right:1px solid var(--line);
+      backdrop-filter:blur(26px) saturate(160%);
+      -webkit-backdrop-filter:blur(26px) saturate(160%);
+      padding:18px 14px;
+      display:flex;
+      flex-direction:column;
+      min-width:0;
+      z-index:5;
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;
+      padding:4px 8px 17px;
+      font-size:18px;font-weight:760;letter-spacing:-.35px;
+      position:relative;z-index:1;
+    }
+    .brand-mark{
+      width:36px;height:36px;border-radius:12px;
+      display:grid;place-items:center;position:relative;overflow:hidden;
+      background:var(--brand-gradient-soft);
+      box-shadow:0 10px 24px rgba(83,76,223,.26);
+      flex:0 0 auto;
+    }
+    .brand-mark:before{
+      content:"";position:absolute;inset:7px;border-radius:50%;
+      border:2px solid rgba(255,255,255,.94);
+    }
+    .brand-mark:after{
+      content:"";position:absolute;left:15px;top:11px;width:0;height:0;
+      border-left:8px solid rgba(255,255,255,.98);
+      border-top:5px solid transparent;border-bottom:5px solid transparent;
+    }
+    .brand-text{display:flex;align-items:center;font-size:27px;line-height:1;font-weight:820;letter-spacing:-1.05px}
+    .brand-creator{color:#16346e}
+    .brand-flow{background:var(--brand-gradient);-webkit-background-clip:text;background-clip:text;color:transparent;padding-left:1px}
+    .new-content{
+      width:100%;border:0;border-radius:13px;
+      background:var(--brand-gradient-soft);color:white;
+      padding:11px 13px;font-weight:680;
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      box-shadow:0 10px 24px rgba(83,76,223,.22);
+    }
+    .new-content:hover{filter:brightness(.98)}
+    .nav{margin-top:18px;display:grid;gap:4px}
+    .nav-btn{
+      width:100%;border:0;background:transparent;
+      border-radius:12px;padding:10px 11px;
+      display:flex;align-items:center;gap:10px;
+      text-align:left;color:#55555a;font-weight:580;
+    }
+    .nav-btn:hover{background:rgba(0,0,0,.045)}
+    .nav-btn.active{
+      background:linear-gradient(90deg,rgba(31,71,215,.10),rgba(123,57,244,.08));
+      color:var(--blue);font-weight:700;
+    }
+    .nav-icon{width:19px;height:19px}
+    .section-label{
+      margin:23px 10px 8px;color:#949499;
+      font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.11em;
+    }
+    .channel-list{display:grid;gap:7px}
+    .channel{
+      border:1px solid transparent;background:transparent;
+      border-radius:12px;padding:8px 9px;
+      display:flex;align-items:center;justify-content:space-between;
+      color:#4f4f54;text-align:left;
+    }
+    .channel:hover{background:rgba(255,255,255,.75);border-color:var(--line)}
+    .channel-main{display:flex;align-items:center;gap:9px}
+    .platform-logo{width:25px;height:25px;flex:0 0 auto}
+    .sync-dot{width:7px;height:7px;border-radius:50%;background:#22a66f;box-shadow:0 0 0 3px rgba(34,166,111,.12)}
+    .recent{display:grid;gap:2px}
+    .recent button{
+      border:0;background:transparent;border-radius:10px;
+      padding:8px 10px;text-align:left;color:#68686d;font-size:13px;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+    .recent button:hover{background:rgba(0,0,0,.045);color:var(--text)}
+    .sidebar-footer{margin-top:auto}
+    .profile{
+      border:1px solid transparent;border-radius:14px;
+      padding:9px;display:flex;align-items:center;gap:10px;
+    }
+    .profile:hover{background:rgba(255,255,255,.76);border-color:var(--line)}
+    .avatar{
+      width:38px;height:38px;border-radius:50%;
+      display:grid;place-items:center;font-weight:800;
+      background:linear-gradient(145deg,#eef3ff,#ece4ff);color:#3c44c8;
+      box-shadow:0 6px 14px rgba(79,72,232,.14);
+    }
+    .profile-text{min-width:0}
+    .profile-text b{display:block;font-size:13px}
+    .profile-text span{font-size:11px;color:var(--muted)}
+    .disclaimer{
+      padding:7px 10px 0;color:#9a9aa0;font-size:9px;line-height:1.35;
+    }
+
+    /* Main shell */
+    .main{
+      min-width:0;height:100vh;display:flex;flex-direction:column;
+      background:rgba(255,255,255,.70);
+      position:relative;
+    }
+    .topbar{
+      height:64px;flex:0 0 auto;
+      border-bottom:1px solid var(--line);
+      background:rgba(255,255,255,.78);
+      backdrop-filter:blur(24px) saturate(170%);
+      -webkit-backdrop-filter:blur(24px) saturate(170%);
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 22px;z-index:4;
+    }
+    .page-meta{display:flex;align-items:center;gap:10px}
+    .page-title{font-size:15px;font-weight:760;letter-spacing:-.15px;color:#173774}
+    .page-title.brand-accent{background:var(--brand-gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .prototype-pill{
+      padding:4px 8px;border-radius:999px;background:linear-gradient(90deg,#edf2ff,#f4efff);
+      color:#4d56d5;font-size:10px;font-weight:800;border:1px solid rgba(101,93,231,.12);
+    }
+    .top-actions{display:flex;align-items:center;gap:8px}
+    .icon-btn{
+      width:38px;height:38px;border:1px solid var(--line);
+      border-radius:12px;background:rgba(255,255,255,.78);
+      display:grid;place-items:center;color:#4a4a4f;position:relative;
+    }
+    .icon-btn:hover{background:white;box-shadow:var(--shadow-soft)}
+    .notification-badge{
+      position:absolute;right:-3px;top:-3px;
+      min-width:17px;height:17px;border-radius:999px;
+      background:var(--red);color:#fff;border:2px solid #fff;
+      font-size:9px;font-weight:800;display:grid;place-items:center;padding:0 3px;
+    }
+
+    .content{
+      flex:1;min-height:0;overflow:auto;
+      scroll-behavior:smooth;
+    }
+    .view{display:none;min-height:100%}
+    .view.active{display:block}
+
+    /* Shared */
+    .page{
+      max-width:1100px;margin:0 auto;padding:38px 34px 70px;
+    }
+    .eyebrow{
+      font-size:11px;font-weight:820;text-transform:uppercase;
+      letter-spacing:.12em;color:var(--blue);margin-bottom:9px;
+    }
+    h1,h2,h3,p{margin-top:0}
+    h1{
+      margin-bottom:10px;font-size:36px;line-height:1.08;
+      letter-spacing:-1.3px;font-weight:760;
+    }
+    h2{font-size:25px;letter-spacing:-.65px}
+    .lead{color:var(--muted);font-size:16px;line-height:1.55;max-width:690px}
+    .glass-card{
+      background:var(--surface);
+      border:1px solid rgba(255,255,255,.92);
+      box-shadow:0 10px 28px rgba(31,71,215,.06), var(--shadow-soft);
+      backdrop-filter:blur(22px) saturate(160%);
+      -webkit-backdrop-filter:blur(22px) saturate(160%);
+      border-radius:var(--radius-lg);
+    }
+    .secondary-btn,.primary-btn,.ghost-btn{
+      border:0;border-radius:12px;padding:10px 13px;font-weight:700;
+    }
+    .primary-btn{background:var(--brand-gradient-soft);color:white;box-shadow:0 10px 20px rgba(83,76,223,.18)}
+    .primary-btn:hover{filter:brightness(.98)}
+    .secondary-btn{background:#eef0f4;color:#3d3d42}
+    .secondary-btn:hover{background:#e5e7ec}
+    .ghost-btn{background:transparent;color:var(--blue);padding:7px 8px}
+    .tag{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:6px 9px;border-radius:999px;background:#f0f1f4;
+      color:#606066;font-size:11px;font-weight:740;
+    }
+    .tag.blue{background:linear-gradient(90deg,#eef3ff,#f4efff);color:#4557df}
+    .tag.green{background:var(--green-soft);color:var(--green)}
+    .tag.orange{background:var(--orange-soft);color:var(--orange)}
+
+    /* Assistant */
+    .assistant-shell{
+      height:100%;
+      display:flex;flex-direction:column;
+    }
+    .assistant-scroll{
+      flex:1;min-height:0;overflow:auto;
+    }
+    .assistant-home{
+      max-width:910px;margin:0 auto;padding:64px 30px 32px;
+    }
+    .assistant-header{
+      display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+      margin-bottom:28px;
+    }
+    .date-chip{
+      color:var(--muted);font-size:12px;font-weight:650;
+      background:linear-gradient(90deg,rgba(255,255,255,.96),rgba(244,239,255,.92));border:1px solid rgba(87,80,228,.10);
+      padding:8px 10px;border-radius:999px;white-space:nowrap;
+      box-shadow:0 6px 18px rgba(31,71,215,.04);
+    }
+    .proactive-card{
+      position:relative;overflow:hidden;
+      padding:22px;border-radius:var(--radius-xl);
+      background:
+        radial-gradient(circle at 95% -10%, rgba(255,255,255,.28), transparent 38%),
+        linear-gradient(135deg,#2048d7 0%, #4f48e8 58%, #7e3ff6 100%);
+      color:white;box-shadow:0 24px 60px rgba(57,78,190,.25);
+      display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;
+    }
+    .proactive-card:after{
+      content:"";position:absolute;width:220px;height:220px;border-radius:50%;
+      right:-105px;bottom:-140px;border:34px solid rgba(255,255,255,.08);
+    }
+    .proactive-kicker{display:flex;gap:8px;align-items:center;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.82}
+    .pulse{width:8px;height:8px;border-radius:50%;background:#7ff3c4;box-shadow:0 0 0 6px rgba(127,243,196,.16)}
+    .proactive-card h2{font-size:24px;margin:10px 0 8px;max-width:650px}
+    .proactive-card p{margin:0;color:rgba(255,255,255,.78);line-height:1.5;max-width:680px}
+    .proactive-card button{
+      position:relative;z-index:1;border:0;border-radius:14px;
+      background:white;color:#244fc0;padding:11px 14px;font-weight:760;white-space:nowrap;
+    }
+    .proactive-card button:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+    .profile-insights{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;
+    }
+    .insight{padding:15px 16px}
+    .insight .label{font-size:10px;color:#7f83a5;text-transform:uppercase;letter-spacing:.09em;font-weight:800}
+    .insight b{display:block;margin-top:6px;font-size:14px}
+    .quick-title{margin:30px 0 12px;font-size:13px;color:#77777c;font-weight:720}
+    .quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .quick-card{
+      border:1px solid var(--line);background:rgba(255,255,255,.82);
+      border-radius:17px;padding:16px;text-align:left;
+      transition:.18s ease;box-shadow:0 3px 14px rgba(0,0,0,.025);
+    }
+    .quick-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-soft);border-color:rgba(87,80,228,.26)}
+    .quick-card b{display:block;margin-bottom:6px}
+    .quick-card span{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+
+    .chat-wrap{
+      display:none;max-width:910px;margin:0 auto;padding:30px 30px 46px;
+    }
+    .message{display:grid;grid-template-columns:38px 1fr;gap:14px;margin-bottom:26px}
+    .message-avatar{
+      width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+      background:#e9e9ec;font-weight:800;font-size:12px;
+    }
+    .assistant-msg .message-avatar{background:var(--brand-gradient-soft);color:#fff}
+    .message-body{padding-top:5px;line-height:1.58}
+    .loading{display:inline-flex;gap:5px;padding:8px 0}
+    .dot{width:7px;height:7px;border-radius:50%;background:#a3a3a8;animation:pulseDot 1.2s infinite}
+    .dot:nth-child(2){animation-delay:.16s}.dot:nth-child(3){animation-delay:.32s}
+    @keyframes pulseDot{0%,80%,100%{opacity:.3;transform:scale(.75)}40%{opacity:1;transform:scale(1)}}
+
+    .trend-alert{
+      border:1px solid #d8ddff;background:linear-gradient(90deg,#f4f8ff,#f7f2ff);
+      border-radius:16px;padding:15px 16px;
+      display:flex;gap:12px;align-items:flex-start;margin-bottom:15px;
+    }
+    .trend-alert-icon{
+      width:36px;height:36px;border-radius:12px;background:#dfeaff;color:var(--blue);
+      display:grid;place-items:center;flex:0 0 auto;
+    }
+    .trend-alert b{display:block;margin-bottom:3px}
+    .trend-alert span{font-size:13px;color:#66708b}
+    .package{
+      border:1px solid var(--line);background:white;
+      border-radius:22px;overflow:hidden;box-shadow:var(--shadow-soft);
+    }
+    .package-head{
+      padding:17px 18px;border-bottom:1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+      background:#fbfbfc;
+    }
+    .package-head small{display:block;color:var(--muted);margin-top:4px}
+    .package-content{padding:0}
+    .package-section{padding:17px 18px;border-bottom:1px solid var(--line)}
+    .package-section:last-child{border-bottom:0}
+    .section-name{
+      font-size:10px;color:#95959a;font-weight:820;text-transform:uppercase;
+      letter-spacing:.1em;margin-bottom:8px;
+    }
+    .script-list{border:1px solid var(--line);border-radius:15px;overflow:hidden;margin-top:10px}
+    .script-row{
+      display:grid;grid-template-columns:82px 1fr;gap:13px;
+      padding:13px 14px;border-bottom:1px solid var(--line);background:#fcfcfd;
+    }
+    .script-row:last-child{border-bottom:0}
+    .timecode{
+      align-self:start;border-radius:999px;padding:5px 8px;
+      background:var(--blue-soft);color:var(--blue);
+      font-size:10px;font-weight:820;text-align:center;
+    }
+    .script-line{font-size:14px;line-height:1.55}
+    .package-grid{display:grid;grid-template-columns:1fr 1fr}
+    .package-grid .package-section:nth-child(odd){border-right:1px solid var(--line)}
+    .package-actions{display:flex;gap:8px;flex-wrap:wrap;padding:14px 18px;background:#fbfbfc}
+    .package-actions button{display:flex;align-items:center;gap:7px}
+
+    .composer-area{
+      flex:0 0 auto;border-top:1px solid var(--line);
+      background:rgba(255,255,255,.86);
+      backdrop-filter:blur(24px) saturate(170%);
+      -webkit-backdrop-filter:blur(24px) saturate(170%);
+      padding:13px 22px 17px;
+    }
+    .composer{
+      max-width:850px;margin:0 auto;border:1px solid rgba(29,29,31,.16);
+      background:white;border-radius:20px;padding:10px 11px 9px;
+      box-shadow:0 10px 34px rgba(0,0,0,.10);
+    }
+    textarea{
+      width:100%;border:0;outline:0;resize:none;
+      min-height:43px;max-height:110px;padding:5px 7px;
+      color:var(--text);background:transparent;line-height:1.45;
+    }
+    textarea::placeholder{color:#a0a0a5}
+    .composer-row{display:flex;align-items:center;justify-content:space-between;padding-top:5px}
+    .composer-controls{display:flex;gap:6px}
+    select{
+      border:0;outline:0;border-radius:999px;padding:7px 9px;
+      background:#f0f1f4;color:#55555a;font-size:11px;font-weight:700;
+    }
+    .send-btn{
+      width:36px;height:36px;border:0;border-radius:12px;
+      display:grid;place-items:center;background:var(--brand-gradient-soft);color:white;
+      box-shadow:0 8px 18px rgba(83,76,223,.18);
+    }
+    .composer-hint{text-align:center;color:#a1a1a6;font-size:9px;margin-top:7px}
+
+    /* Trends */
+    .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+    .filter{
+      border:1px solid var(--line);background:white;border-radius:999px;
+      padding:8px 11px;color:#5f5f64;font-size:12px;font-weight:700;
+    }
+    .filter.active{background:var(--text);color:white;border-color:var(--text)}
+    .trend-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+    .trend-card{padding:19px;position:relative;overflow:hidden}
+    .trend-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+    .trend-card h3{font-size:18px;line-height:1.3;margin:10px 0 8px}
+    .trend-card p{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:16px}
+    .score{
+      min-width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+      background:conic-gradient(#4d57e6 calc(var(--score)*1%),#e8eaf0 0);
+      position:relative;
+    }
+    .score:after{content:"";position:absolute;inset:6px;border-radius:50%;background:white}
+    .score b{position:relative;z-index:1;font-size:12px}
+    .trend-meta{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+    .trend-actions{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .trend-source{font-size:10px;color:#9a9aa0}
+    .trend-actions button{border:0;border-radius:11px;background:var(--blue-soft);color:var(--blue);padding:9px 11px;font-weight:750}
+
+    /* Calendar */
+    .calendar-toolbar{display:flex;justify-content:space-between;gap:16px;align-items:center;margin:22px 0 14px}
+    .calendar-actions{display:flex;gap:8px}
+    .calendar-actions button{width:34px;height:34px;border:1px solid var(--line);background:white;border-radius:10px}
+    .calendar{
+      display:grid;grid-template-columns:repeat(7,minmax(125px,1fr));
+      border:1px solid var(--line);border-radius:20px;overflow:auto;background:white;
+      box-shadow:var(--shadow-soft);
+    }
+    .day{min-height:310px;border-right:1px solid var(--line);background:#fff}
+    .day:last-child{border-right:0}
+    .day-head{padding:13px;border-bottom:1px solid var(--line);background:#fafafd}
+    .day-head b{display:block;font-size:12px}
+    .day-head span{font-size:11px;color:var(--muted)}
+    .day.today .day-head{background:var(--blue-soft);color:var(--blue)}
+    .day-body{padding:10px;display:grid;gap:9px}
+    .calendar-item{
+      border-radius:13px;padding:10px;background:#f0f5ff;border:1px solid #d8e5ff;
+      font-size:11px;line-height:1.4;
+    }
+    .calendar-item.orange{background:#fff3e9;border-color:#ffe0c5}
+    .calendar-item.green{background:#ebf8f3;border-color:#cfeee1}
+    .calendar-item b{display:block;font-size:12px;margin-bottom:4px}
+    .calendar-item small{color:#6d7485}
+
+    /* Saved */
+    .saved-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+    .saved-card{padding:17px;display:flex;flex-direction:column;min-height:210px}
+    .saved-card h3{font-size:16px;line-height:1.35;margin:11px 0 8px}
+    .saved-card p{color:var(--muted);font-size:12px;line-height:1.5}
+    .saved-footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .saved-footer button{border:0;background:var(--blue-soft);color:var(--blue);border-radius:10px;padding:8px 9px;font-weight:740;font-size:11px}
+
+    /* Popover, modal, toast */
+    .popover{
+      position:absolute;right:22px;top:57px;width:340px;
+      background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.9);
+      box-shadow:var(--shadow);border-radius:20px;padding:10px;
+      backdrop-filter:blur(26px) saturate(180%);
+      display:none;z-index:20;
+    }
+    .popover.open{display:block}
+    .popover-head{padding:9px 9px 7px;font-weight:760}
+    .notification{
+      width:100%;border:0;background:transparent;border-radius:13px;
+      padding:11px;text-align:left;display:flex;gap:10px;
+    }
+    .notification:hover{background:#f3f4f7}
+    .notification-icon{
+      width:34px;height:34px;border-radius:11px;background:linear-gradient(90deg,#eef3ff,#f4efff);
+      color:#4b56e0;display:grid;place-items:center;flex:0 0 auto;
+    }
+    .notification b{display:block;font-size:12px;margin-bottom:3px}
+    .notification span{display:block;font-size:11px;color:var(--muted);line-height:1.4}
+
+    .modal-backdrop{
+      position:fixed;inset:0;background:rgba(0,0,0,.28);
+      backdrop-filter:blur(8px);display:none;place-items:center;z-index:50;padding:20px;
+    }
+    .modal-backdrop.open{display:grid}
+    .modal{
+      width:min(520px,100%);background:rgba(255,255,255,.94);
+      border:1px solid rgba(255,255,255,.9);border-radius:26px;
+      box-shadow:0 30px 90px rgba(0,0,0,.24);padding:22px;
+    }
+    .modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+    .modal h3{margin-bottom:6px}
+    .modal p{color:var(--muted);font-size:13px;line-height:1.5}
+    .close-btn{width:34px;height:34px;border:0;border-radius:50%;background:#eeeeF1;color:#666}
+    .channel-detail{
+      border:1px solid var(--line);border-radius:15px;padding:13px;
+      display:flex;justify-content:space-between;align-items:center;margin-top:9px;
+    }
+    .channel-detail-left{display:flex;align-items:center;gap:10px}
+    .channel-detail small{display:block;color:var(--muted);margin-top:2px}
+    .status-ok{color:var(--green);font-size:11px;font-weight:800}
+
+    .toast{
+      position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);
+      background:linear-gradient(135deg,#1e46d7,#6f40f1);color:white;border-radius:999px;
+      padding:11px 15px;box-shadow:var(--shadow);font-size:12px;font-weight:700;
+      opacity:0;pointer-events:none;transition:.22s ease;z-index:80;
+    }
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+
+    .empty{
+      border:1px dashed #cfd0d5;border-radius:18px;padding:30px;text-align:center;
+      color:var(--muted);background:rgba(255,255,255,.55)
+    }
+
+    @media(max-width:1000px){
+      .app{grid-template-columns:230px minmax(0,1fr)}
+      .calendar{grid-template-columns:repeat(7,135px)}
+      .saved-grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:760px){
+      body{overflow:auto}
+      .app{display:block;height:auto;min-height:100vh}
+      .sidebar{display:none}
+      .main{height:100vh}
+      .page{padding:28px 18px 60px}
+      .assistant-home,.chat-wrap{padding-left:18px;padding-right:18px}
+      .assistant-header{align-items:flex-start;flex-direction:column}
+      .proactive-card{grid-template-columns:1fr}
+      .profile-insights,.quick-grid,.trend-grid,.saved-grid{grid-template-columns:1fr}
+      .package-grid{grid-template-columns:1fr}
+      .package-grid .package-section:nth-child(odd){border-right:0}
+      .script-row{grid-template-columns:70px 1fr}
+      .popover{right:10px;width:calc(100% - 20px)}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark" aria-hidden="true"></div><div class="brand-text"><span class="brand-creator">Creator</span><span class="brand-flow">Flow</span></div></div>
+    <button class="new-content" onclick="newContent()">＋ Neue Content-Idee</button>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-view="assistant" onclick="showView('assistant',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M12 3.5 14.2 9l5.8 2.2-5.8 2.2L12 19l-2.2-5.6L4 11.2 9.8 9 12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        Assistent
+      </button>
+      <button class="nav-btn" data-view="trends" onclick="showView('trends',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M4 16.5 9 11l3.6 3.5L20 6.5M15 6.5h5v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Aktuelle Trends
+      </button>
+      <button class="nav-btn" data-view="calendar" onclick="showView('calendar',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Content-Kalender
+      </button>
+      <button class="nav-btn" data-view="saved" onclick="showView('saved',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M6 4.5h12v16l-6-3.6-6 3.6v-16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        Gespeicherte Ideen
+      </button>
+    </nav>
+
+    <div class="section-label">Verbundene Kanäle</div>
+    <div class="channel-list">
+      <button class="channel" onclick="openChannels()">
+        <span class="channel-main">
+          <svg class="platform-logo" viewBox="0 0 24 24" aria-label="YouTube">
+            <rect x="1.5" y="4.5" width="21" height="15" rx="5" fill="#FF0033"/><path d="M10 8.2 16.2 12 10 15.8V8.2Z" fill="white"/>
+          </svg>
+          YouTube
+        </span><span class="sync-dot"></span>
+      </button>
+      <button class="channel" onclick="openChannels()">
+        <span class="channel-main">
+          <svg class="platform-logo" viewBox="0 0 24 24" aria-label="TikTok">
+            <circle cx="12" cy="12" r="11" fill="#111"/><path d="M14.65 5.1c.5 1.6 1.5 2.7 3.1 3.3v2.1c-1.2-.1-2.3-.5-3.1-1.1v5.3a4.3 4.3 0 1 1-3.7-4.2v2.2a2.1 2.1 0 1 0 1.5 2V5.1h2.2Z" fill="white"/>
+          </svg>
+          TikTok
+        </span><span class="sync-dot"></span>
+      </button>
+      <button class="channel" onclick="openChannels()">
+        <span class="channel-main">
+          <svg class="platform-logo" viewBox="0 0 24 24" aria-label="Instagram">
+            <defs>
+              <radialGradient id="ig1a" cx="30%" cy="107%" r="135%">
+                <stop offset="0" stop-color="#FFD600"/>
+                <stop offset=".25" stop-color="#FF7A00"/>
+                <stop offset=".52" stop-color="#FF0169"/>
+                <stop offset=".78" stop-color="#D300C5"/>
+                <stop offset="1" stop-color="#7638FA"/>
+              </radialGradient>
+            </defs>
+            <rect x="1.25" y="1.25" width="21.5" height="21.5" rx="6.3" fill="url(#ig1a)"/>
+            <rect x="5.9" y="5.9" width="12.2" height="12.2" rx="4.25" fill="none" stroke="#fff" stroke-width="1.85"/>
+            <circle cx="12" cy="12" r="3.05" fill="none" stroke="#fff" stroke-width="1.85"/>
+            <circle cx="17.1" cy="6.9" r="1.15" fill="#fff"/>
+          </svg>
+          Instagram
+        </span><span class="sync-dot"></span>
+      </button>
+    </div>
+
+    <div class="section-label">Letzte Inhalte</div>
+    <div class="recent">
+      <button onclick="openPackage('messi')">Messis historischer WM-Rekord</button>
+      <button onclick="openPackage('ronaldo')">Ronaldo schreibt WM-Geschichte</button>
+      <button onclick="openPackage('angling')">Angel-Beispiel: Barsch im Sommer</button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="profile">
+        <div class="avatar">CF</div>
+        <div class="profile-text"><b>Conan Furlong</b><span>Fußball & Sportanalyse</span></div>
+      </div>
+      <div class="disclaimer">Illustratives Demo-Profil auf Grundlage öffentlich sichtbarer Inhalte. Keine Kooperation oder Empfehlung.</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="page-meta">
+        <span class="page-title brand-accent" id="pageTitle">CreatorFlow Assistant</span>
+        <span class="prototype-pill">Interaktiver Prototyp</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" onclick="toggleNotifications()" aria-label="Benachrichtigungen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM9.8 21h4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="notification-badge">3</span>
+        </button>
+        <button class="icon-btn" onclick="openChannels()" aria-label="Profil und Kanäle">
+          <span style="font-size:11px;font-weight:800">CF</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="popover" id="notificationPopover">
+      <div class="popover-head">Neue Hinweise</div>
+      <button class="notification" onclick="openPackage('messi');closeNotifications()">
+        <span class="notification-icon">↗</span>
+        <span><b>Messi-Trend passt zu deinem Profil</b><span>Relevanz 98 % · stark steigend · vor 3 Min.</span></span>
+      </button>
+      <button class="notification" onclick="showViewByName('calendar');closeNotifications()">
+        <span class="notification-icon">□</span>
+        <span><b>Optimales Posting-Fenster erkannt</b><span>Heute zwischen 18:30 und 20:00 Uhr.</span></span>
+      </button>
+      <button class="notification" onclick="openPackage('ronaldo');closeNotifications()">
+        <span class="notification-icon">★</span>
+        <span><b>Ronaldo-Rekord wird stark diskutiert</b><span>Neue Vergleichsidee zu Messi verfügbar.</span></span>
+      </button>
+    </div>
+
+    <div class="content">
+      <!-- ASSISTANT -->
+      <section class="view active" id="view-assistant">
+        <div class="assistant-shell">
+          <div class="assistant-scroll" id="assistantScroll">
+            <div class="assistant-home" id="assistantHome">
+              <div class="assistant-header">
+                <div>
+                  <div class="eyebrow">Creator-Profil aktiv</div>
+                  <h1>Guten Morgen, Conan.</h1>
+                  <p class="lead">CreatorFlow überwacht aktuelle Entwicklungen, gleicht sie mit deinem Profil ab und bereitet passende Content-Pakete vor.</p>
+                </div>
+                <div class="date-chip" id="currentDateChip">Aktuelles Datum · WM-K.-o.-Phase</div>
+              </div>
+
+              <div class="proactive-card">
+                <div>
+                  <div class="proactive-kicker"><span class="pulse"></span> Proaktiv erkannt · 98 % Relevanz</div>
+                  <h2>Messi trifft erneut und stellt einen historischen WM-Rekord auf.</h2>
+                  <p>Das Thema passt zu deinem Profil, weil du aktuelle Fußballereignisse sachlich einordnest und mit einer klaren eigenen Position verbindest.</p>
+                </div>
+                <button onclick="openPackage('messi')">Content-Paket öffnen</button>
+              </div>
+
+              <div class="profile-insights">
+                <div class="insight glass-card"><div class="label">Profilanalyse</div><b>124 Shorts berücksichtigt</b></div>
+                <div class="insight glass-card"><div class="label">Bevorzugter Stil</div><b>Sachlich, direkt, meinungsstark</b></div>
+                <div class="insight glass-card"><div class="label">Beste Performance</div><b>Aktuelle Spielanalysen</b></div>
+              </div>
+
+              <div class="quick-title">Oder starte selbst</div>
+              <div class="quick-grid">
+                <button class="quick-card" onclick="openPackage('ronaldo')"><b>Messi vs. Ronaldo einordnen</b><span>Historische WM-Rekorde vergleichen, ohne in eine reine GOAT-Debatte abzurutschen.</span></button>
+                <button class="quick-card" onclick="openPackage('usa')"><b>WM-Boom in Nordamerika</b><span>Warum diese Weltmeisterschaft den Fußball in den USA nachhaltig verändern könnte.</span></button>
+                <button class="quick-card" onclick="runCustom('Erstelle eine Vorschau auf Argentiniens nächstes K.-o.-Spiel.')"><b>Spielvorschau erstellen</b><span>Gegner, Schlüsselduell, Erwartung und Community-Frage in einem Short bündeln.</span></button>
+                <button class="quick-card" onclick="showViewByName('trends')"><b>Alle aktuellen Trends öffnen</b><span>Nach Relevanz, Geschwindigkeit und Plattformpotenzial priorisierte Themen ansehen.</span></button>
+              </div>
+            </div>
+
+            <div class="chat-wrap" id="chatWrap">
+              <div class="message">
+                <div class="message-avatar">CF</div>
+                <div class="message-body" id="userMessage"></div>
+              </div>
+              <div class="message assistant-msg">
+                <div class="message-avatar">C</div>
+                <div class="message-body" id="assistantMessage"><div class="loading"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="composer-area">
+            <div class="composer">
+              <textarea id="promptInput" rows="1" placeholder="Beschreibe dein nächstes Video oder lass CreatorFlow einen passenden Trend finden …"></textarea>
+              <div class="composer-row">
+                <div class="composer-controls">
+                  <select id="categorySelect"><option selected>Sport</option><option>Beauty</option><option>Gaming</option><option>Politik</option></select>
+                  <select id="platformSelect"><option>TikTok</option><option>Instagram Reels</option><option>YouTube Shorts</option></select>
+                </div>
+                <button class="send-btn" onclick="sendPrompt()" aria-label="Senden">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="composer-hint">Prompt wird thematisch ausgewertet · Demo-Prototyp · Stand <span id="prototypeDate">heute</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRENDS -->
+      <section class="view" id="view-trends">
+        <div class="page">
+          <div class="eyebrow">Live-Trenderkennung</div>
+          <h1>Aktuelle Trends für Conan</h1>
+          <p class="lead">CreatorFlow priorisiert Themen nach Profilübereinstimmung, Aktualität und erwartetem Kurzvideo-Potenzial.</p>
+
+          <div class="filter-row">
+            <button class="filter active">Alle</button>
+            <button class="filter">WM 2026</button>
+            <button class="filter">Deutschland</button>
+            <button class="filter">Spieleranalyse</button>
+            <button class="filter">Kontroverse</button>
+          </div>
+
+          <div class="trend-grid">
+            <article class="trend-card glass-card">
+              <div class="trend-top">
+                <div>
+                  <span class="tag orange">Stark steigend</span>
+                  <h3>Messi erzielt sein sechstes Turniertor und schreibt WM-Geschichte</h3>
+                </div>
+                <div class="score" style="--score:98"><b>98 %</b></div>
+              </div>
+              <p>Historischer Rekord, aktueller Turnierbezug und perfekte Grundlage für eine sachliche Einordnung mit eigener Position.</p>
+              <div class="trend-meta"><span class="tag blue">WM 2026</span><span class="tag">TikTok</span><span class="tag">YouTube Shorts</span></div>
+              <div class="trend-actions"><span class="trend-source">Erkannt vor 3 Min.</span><button onclick="openPackage('messi')">Content-Paket erstellen</button></div>
+            </article>
+
+            <article class="trend-card glass-card">
+              <div class="trend-top">
+                <div>
+                  <span class="tag orange">Stark steigend</span>
+                  <h3>Ronaldo ist der erste Spieler mit Toren bei sechs Weltmeisterschaften</h3>
+                </div>
+                <div class="score" style="--score:95"><b>95 %</b></div>
+              </div>
+              <p>Ein emotionaler Rekord mit hohem Diskussionspotenzial und einer natürlichen Verbindung zur Messi-Debatte.</p>
+              <div class="trend-meta"><span class="tag blue">WM 2026</span><span class="tag">Rekord</span><span class="tag">Reels</span></div>
+              <div class="trend-actions"><span class="trend-source">Erkannt vor 18 Min.</span><button onclick="openPackage('ronaldo')">Content-Paket erstellen</button></div>
+            </article>
+
+            <article class="trend-card glass-card">
+              <div class="trend-top">
+                <div>
+                  <span class="tag green">Konstant hoch</span>
+                  <h3>Argentinien trifft in der Runde der letzten 32 auf Kap Verde</h3>
+                </div>
+                <div class="score" style="--score:91"><b>91 %</b></div>
+              </div>
+              <p>Die Ausgangslage bietet Raum für eine kompakte Vorschau, Schlüsselduelle und eine klare Erwartung an den Titelverteidiger.</p>
+              <div class="trend-meta"><span class="tag blue">Vorschau</span><span class="tag">Argentinien</span><span class="tag">Shorts</span></div>
+              <div class="trend-actions"><span class="trend-source">Aktualisiert heute</span><button onclick="openPackage('argentina')">Content-Paket erstellen</button></div>
+            </article>
+
+            <article class="trend-card glass-card">
+              <div class="trend-top">
+                <div>
+                  <span class="tag green">Wachsend</span>
+                  <h3>Die Heim-WM verändert die Fußballwahrnehmung in den USA</h3>
+                </div>
+                <div class="score" style="--score:87"><b>87 %</b></div>
+              </div>
+              <p>Stadien, Fan-Festivals und der Gastgeberfaktor liefern einen starken Erklär- und Meinungsansatz jenseits einzelner Spiele.</p>
+              <div class="trend-meta"><span class="tag blue">USA</span><span class="tag">Hintergrund</span><span class="tag">TikTok</span></div>
+              <div class="trend-actions"><span class="trend-source">Trend seit 2 Tagen</span><button onclick="openPackage('usa')">Content-Paket erstellen</button></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section class="view" id="view-calendar">
+        <div class="page">
+          <div class="eyebrow">Content-Planung</div>
+          <h1>Content-Kalender</h1>
+          <p class="lead">Geplante Ideen werden automatisch mit dem empfohlenen Posting-Fenster und den ausgewählten Plattformen übernommen.</p>
+
+          <div class="calendar-toolbar">
+            <div><b id="calendarRange">Aktuelle Woche</b><div style="color:var(--muted);font-size:12px;margin-top:3px">WM-K.-o.-Phase · Zeitzone Europe/Berlin</div></div>
+            <div class="calendar-actions"><button>‹</button><button>›</button></div>
+          </div>
+
+          <div class="calendar" id="calendarGrid">
+            <div class="day">
+              <div class="day-head"><b>Mo</b><span>29. Juni</span></div>
+              <div class="day-body">
+                <div class="calendar-item"><b>Messis WM-Rekord</b><small>19:00 · TikTok + Shorts</small></div>
+              </div>
+            </div>
+            <div class="day">
+              <div class="day-head"><b>Di</b><span>30. Juni</span></div>
+              <div class="day-body"><div class="calendar-item orange"><b>Ronaldo bei sechs WMs</b><small>18:30 · Instagram Reels</small></div></div>
+            </div>
+            <div class="day">
+              <div class="day-head"><b>Mi</b><span>1. Juli</span></div>
+              <div class="day-body"></div>
+            </div>
+            <div class="day">
+              <div class="day-head"><b>Do</b><span>2. Juli</span></div>
+              <div class="day-body"><div class="calendar-item green"><b>Argentinien-Vorschau</b><small>20:00 · YouTube Shorts</small></div></div>
+            </div>
+            <div class="day">
+              <div class="day-head"><b>Fr</b><span>3. Juli</span></div>
+              <div class="day-body"></div>
+            </div>
+            <div class="day">
+              <div class="day-head"><b>Sa</b><span>4. Juli</span></div>
+              <div class="day-body"></div>
+            </div>
+            <div class="day">
+              <div class="day-head"><b>So</b><span>5. Juli</span></div>
+              <div class="day-body"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAVED -->
+      <section class="view" id="view-saved">
+        <div class="page">
+          <div class="eyebrow">Ideenbibliothek</div>
+          <h1>Gespeicherte Ideen</h1>
+          <p class="lead">Bereits vorbereitete Inhalte können jederzeit geöffnet, angepasst und direkt in den Kalender übernommen werden.</p>
+
+          <div class="saved-grid" id="savedGrid">
+            <article class="saved-card glass-card">
+              <div><span class="tag blue">WM 2026</span><span class="tag">Entwurf</span></div>
+              <h3>Messi vs. Ronaldo: Zwei historische Rekorde, aber völlig unterschiedliche Geschichten</h3>
+              <p>Vergleich ohne oberflächliche GOAT-Debatte: Turniermoment, Rolle im Team und Wirkung auf das Spiel.</p>
+              <div class="saved-footer"><span style="font-size:10px;color:var(--muted)">Zuletzt bearbeitet heute</span><button onclick="openPackage('messi')">Öffnen</button></div>
+            </article>
+            <article class="saved-card glass-card">
+              <div><span class="tag blue">USA</span><span class="tag">Hintergrund</span></div>
+              <h3>Warum die Heim-WM den Fußball in den USA dauerhaft verändern könnte</h3>
+              <p>Fan-Kultur, Stadien, öffentliche Aufmerksamkeit und die Frage, was nach dem Turnier bleibt.</p>
+              <div class="saved-footer"><span style="font-size:10px;color:var(--muted)">Gespeichert gestern</span><button onclick="openPackage('usa')">Öffnen</button></div>
+            </article>
+            <article class="saved-card glass-card">
+              <div><span class="tag blue">Argentinien</span><span class="tag">Vorschau</span></div>
+              <h3>Argentinien gegen Kap Verde: Warum der klare Favorit trotzdem vorsichtig sein muss</h3>
+              <p>Spielaufbau, Umschaltmomente und die Rolle Messis in der ersten K.-o.-Runde.</p>
+              <div class="saved-footer"><span style="font-size:10px;color:var(--muted)">Gespeichert vor 2 Tagen</span><button onclick="openPackage('argentina')">Öffnen</button></div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Channel modal -->
+<div class="modal-backdrop" id="channelModal" onclick="closeModalFromBackdrop(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h3>Verbundene Kanäle</h3><p>CreatorFlow analysiert freigegebene Inhalte und synchronisiert Vorschläge plattformspezifisch.</p></div>
+      <button class="close-btn" onclick="closeChannels()">×</button>
+    </div>
+    <div class="channel-detail">
+      <div class="channel-detail-left">
+        <svg class="platform-logo" viewBox="0 0 24 24"><rect x="1.5" y="4.5" width="21" height="15" rx="5" fill="#FF0033"/><path d="M10 8.2 16.2 12 10 15.8V8.2Z" fill="white"/></svg>
+        <div><b>YouTube</b><small>Shorts und Kanalhistorie synchronisiert</small></div>
+      </div><span class="status-ok">Aktiv</span>
+    </div>
+    <div class="channel-detail">
+      <div class="channel-detail-left">
+        <svg class="platform-logo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#111"/><path d="M14.65 5.1c.5 1.6 1.5 2.7 3.1 3.3v2.1c-1.2-.1-2.3-.5-3.1-1.1v5.3a4.3 4.3 0 1 1-3.7-4.2v2.2a2.1 2.1 0 1 0 1.5 2V5.1h2.2Z" fill="white"/></svg>
+        <div><b>TikTok</b><small>Performance-Daten und Trends synchronisiert</small></div>
+      </div><span class="status-ok">Aktiv</span>
+    </div>
+    <div class="channel-detail">
+      <div class="channel-detail-left">
+        <svg class="platform-logo" viewBox="0 0 24 24" aria-label="Instagram"><defs><radialGradient id="ig2a" cx="30%" cy="107%" r="135%"><stop offset="0" stop-color="#FFD600"/><stop offset=".25" stop-color="#FF7A00"/><stop offset=".52" stop-color="#FF0169"/><stop offset=".78" stop-color="#D300C5"/><stop offset="1" stop-color="#7638FA"/></radialGradient></defs><rect x="1.25" y="1.25" width="21.5" height="21.5" rx="6.3" fill="url(#ig2a)"/><rect x="5.9" y="5.9" width="12.2" height="12.2" rx="4.25" fill="none" stroke="#fff" stroke-width="1.85"/><circle cx="12" cy="12" r="3.05" fill="none" stroke="#fff" stroke-width="1.85"/><circle cx="17.1" cy="6.9" r="1.15" fill="#fff"/></svg>
+        <div><b>Instagram</b><small>Reels und Interaktionen synchronisiert</small></div>
+      </div><span class="status-ok">Aktiv</span>
+    </div>
+    <div style="margin-top:13px;padding:12px;border-radius:14px;background:#f5f7fb;color:var(--muted);font-size:12px;line-height:1.5">
+      Letzte Synchronisierung: heute, 09:42 Uhr · Analysiert wurden 124 öffentlich freigegebene Kurzvideos.
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Gespeichert</div>
+
+<script>
+  const state = {
+    currentPackage: null,
+    alternative: 0,
+    planned: false,
+    saved: false
+  };
+
+  const packages = {
+    messi:{
+      query:'Erstelle ein Content-Paket zu Messis historischem WM-Rekord.',
+      title:'Messis historischer WM-Rekord',
+      trend:'Lionel Messi erzielte gegen Jordanien per Freistoß sein sechstes Tor der WM 2026. Damit steht er bei 19 WM-Toren und traf in sieben aufeinanderfolgenden WM-Spielen.',
+      relevance:'98 %',
+      hook:'„Messi hat gerade einen WM-Rekord gebrochen, über den wir eigentlich anders sprechen müssen.“',
+      tone:'Sachlich, direkt und meinungsstark. Erst den Rekord einordnen, dann erklären, warum er sportlich mehr bedeutet als nur eine weitere Zahl.',
+      script:[
+        ['0–5 Sek.','„Messi hat gerade einen WM-Rekord gebrochen, über den wir eigentlich anders sprechen müssen.“'],
+        ['6–15 Sek.','Kurz den aktuellen Anlass nennen: Argentinien gewinnt gegen Jordanien, Messi kommt von der Bank und trifft per Freistoß zu seinem sechsten Turniertor.'],
+        ['16–28 Sek.','Den Rekord einordnen: 19 WM-Tore insgesamt und Treffer in sieben aufeinanderfolgenden WM-Spielen. Das ist nicht nur Langlebigkeit, sondern konstante Wirkung auf der größten Bühne.'],
+        ['29–41 Sek.','Die eigene Perspektive formulieren: Entscheidend ist nicht, dass Messi jedes Spiel dominiert. Entscheidend ist, dass er selbst mit reduzierter Spielzeit noch den Unterschied herstellen kann.'],
+        ['42–53 Sek.','Kontext ergänzen: Argentinien hat die Gruppe gewonnen und geht als Titelverteidiger in die K.-o.-Phase. Messis Rolle verändert sich, sein Einfluss aber nicht.'],
+        ['54–60 Sek.','Community-Frage: „Ist das für euch der beeindruckendste Rekord seiner Karriere – oder gibt es einen, der noch größer ist?“']
+      ],
+      caption:'Sechstes Turniertor, 19 WM-Tore insgesamt und sieben WM-Spiele in Folge getroffen: Messis Rekord richtig eingeordnet.',
+      hashtags:'#Messi #WM2026 #Argentina #Fußballanalyse',
+      time:'Heute zwischen 18:30 und 20:00 Uhr'
+    },
+    ronaldo:{
+      query:'Erstelle eine sachliche Einordnung zu Ronaldos neuem WM-Rekord.',
+      title:'Ronaldo trifft bei sechs Weltmeisterschaften',
+      trend:'Cristiano Ronaldo erzielte gegen Usbekistan zwei Tore und wurde zum ersten Spieler, der bei sechs verschiedenen Weltmeisterschaften getroffen hat.',
+      relevance:'95 %',
+      hook:'„Ronaldo hat gerade einen Rekord aufgestellt, den wahrscheinlich niemand mehr brechen wird.“',
+      tone:'Respektvoll und analytisch. Nicht nur die Zahl feiern, sondern erklären, was sie über Anpassungsfähigkeit und Langlebigkeit aussagt.',
+      script:[
+        ['0–5 Sek.','„Ronaldo hat gerade einen Rekord aufgestellt, den wahrscheinlich niemand mehr brechen wird.“'],
+        ['6–16 Sek.','Den Anlass nennen: Zwei Tore gegen Usbekistan und damit Treffer bei sechs unterschiedlichen Weltmeisterschaften.'],
+        ['17–29 Sek.','Die Zeitspanne verdeutlichen: Von 2006 bis 2026 hat sich Fußball taktisch, körperlich und technisch massiv verändert. Ronaldo musste seine Rolle mehrfach neu definieren.'],
+        ['30–42 Sek.','Eigene Einordnung: Der größte Teil dieses Rekords ist nicht das Alter, sondern die Fähigkeit, über zwei Jahrzehnte relevant für die Nationalmannschaft zu bleiben.'],
+        ['43–53 Sek.','Abgrenzung zur Messi-Debatte: Man muss daraus keinen direkten GOAT-Vergleich machen. Dieser Rekord steht für eine ganz eigene Form von außergewöhnlicher Karriere.'],
+        ['54–60 Sek.','Community-Frage: „Welcher Rekord ist für euch schwieriger – sechs Weltmeisterschaften mit Tor oder 19 WM-Tore insgesamt?“']
+      ],
+      caption:'Sechs Weltmeisterschaften, sechs Turniere mit Tor: Ronaldos Rekord ist größer als eine weitere Zahl.',
+      hashtags:'#Ronaldo #Portugal #WM2026 #Fußball',
+      time:'Morgen zwischen 18:00 und 19:30 Uhr'
+    },
+    argentina:{
+      query:'Erstelle eine Vorschau auf Argentinien gegen Kap Verde.',
+      title:'Argentinien gegen Kap Verde',
+      trend:'Argentinien gewann seine Gruppe und trifft in der Runde der letzten 32 auf Kap Verde. Der Titelverteidiger ist klarer Favorit, muss aber Umschaltmomente kontrollieren.',
+      relevance:'91 %',
+      hook:'„Argentinien ist klarer Favorit – aber genau diese Partie kann unangenehmer werden, als viele denken.“',
+      tone:'Ruhig, taktisch und verständlich. Favoritenrolle anerkennen, aber einen konkreten Schlüssel zum Spiel herausarbeiten.',
+      script:[
+        ['0–5 Sek.','„Argentinien ist klarer Favorit – aber genau diese Partie kann unangenehmer werden, als viele denken.“'],
+        ['6–17 Sek.','Ausgangslage erklären: Argentinien kommt mit drei Siegen aus der Gruppe, Kap Verde spielt dagegen ohne großen Druck und lebt von schnellen Umschaltmomenten.'],
+        ['18–31 Sek.','Schlüsselduell benennen: Argentiniens Restverteidigung gegen direkte Angriffe nach Ballgewinn. Je höher die Außenverteidiger stehen, desto wichtiger wird die Absicherung.'],
+        ['32–44 Sek.','Messis Rolle einordnen: Er muss nicht jede Aktion selbst abschließen. Entscheidend wird sein, wie früh er zwischen den Linien angespielt wird und Räume für Lautaro oder die Flügel öffnet.'],
+        ['45–54 Sek.','Prognose geben: Wenn Argentinien geduldig bleibt und keine einfachen Ballverluste produziert, sollte die individuelle Qualität den Unterschied machen.'],
+        ['55–60 Sek.','Community-Frage: „Klarer Sieg oder wird das enger als erwartet?“']
+      ],
+      caption:'Argentinien gegen Kap Verde: Der klare Favorit hat trotzdem eine konkrete Schwachstelle.',
+      hashtags:'#Argentina #Messi #WM2026 #Matchpreview',
+      time:'Am Spieltag, drei Stunden vor Anpfiff'
+    },
+    usa:{
+      query:'Erstelle ein Hintergrundvideo zum WM-Boom in den USA.',
+      title:'Was die Heim-WM in den USA verändert',
+      trend:'Volle Stadien und Fan-Festivals zeigen, wie stark die WM den Fußball in Nordamerika sichtbar macht. Offen bleibt, wie viel davon nach dem Turnier bestehen bleibt.',
+      relevance:'87 %',
+      hook:'„Diese WM könnte den Fußball in den USA verändern – aber nicht aus dem Grund, den viele erwarten.“',
+      tone:'Erklärend und meinungsstark. Nicht nur die Atmosphäre zeigen, sondern zwischen kurzfristigem Event-Hype und nachhaltiger Entwicklung unterscheiden.',
+      script:[
+        ['0–6 Sek.','„Diese WM könnte den Fußball in den USA verändern – aber nicht aus dem Grund, den viele erwarten.“'],
+        ['7–18 Sek.','Die sichtbare Entwicklung zeigen: volle Stadien, große Fan-Festivals und internationale Aufmerksamkeit in mehreren Gastgeberstädten.'],
+        ['19–31 Sek.','Den entscheidenden Punkt erklären: Ein großes Turnier allein verändert keine Sportkultur. Wichtig ist, ob neue Fans anschließend Zugang zu Ligen, Vereinen und Jugendangeboten behalten.'],
+        ['32–44 Sek.','Eigene Einschätzung: Der größte Hebel ist nicht, die NFL zu verdrängen. Es reicht bereits, wenn Fußball dauerhaft vom Nischenprodukt zum festen Bestandteil des Sportmarktes wird.'],
+        ['45–54 Sek.','Ausblick geben: Die nächsten Jahre mit MLS, Nachwuchsarbeit und weiteren Großereignissen werden zeigen, ob aus Aufmerksamkeit echte Bindung entsteht.'],
+        ['55–60 Sek.','Community-Frage: „Bleibt der Boom nach der WM – oder verschwindet er mit dem Finale?“']
+      ],
+      caption:'WM-Hype oder nachhaltiger Wandel? Was in den USA nach dem Turnier wirklich zählt.',
+      hashtags:'#USA #WorldCup2026 #Soccer #Fußballkultur',
+      time:'Heute zwischen 20:00 und 21:30 Uhr'
+    },
+    angling:{
+      query:'Öffne das Angel-Beispiel aus der Kategorie Sport.',
+      title:'Barsch im Sommer',
+      trend:'Steigende Wassertemperaturen verändern das Verhalten von Barschen in flachen Seen. Das Thema eignet sich für einen praxisnahen saisonalen Sport-Short.',
+      relevance:'89 %',
+      hook:'„Wenn die Barsche morgens noch flach stehen, entscheidet oft genau dieser Köderwechsel über Erfolg oder Schneidertag.“',
+      tone:'Ruhig, erfahren und praxisnah. Fachwissen verständlich erklären und direkt am konkreten Anwendungsfall zeigen.',
+      script:[
+        ['0–6 Sek.','Direkt am Wasser starten, den Köder in die Kamera halten und das konkrete Problem beschreiben.'],
+        ['7–18 Sek.','Erklären, warum Barsche bei steigender Temperatur morgens noch flach stehen, später aber in tiefere Bereiche ziehen.'],
+        ['19–34 Sek.','Zwei Ködervarianten zeigen: kleiner Gummifisch für die flache Zone und schwererer Jig für die Kante.'],
+        ['35–48 Sek.','Führungstechnik demonstrieren und einen typischen Fehler erklären: zu schnelles Einholen bei steigender Wassertemperatur.'],
+        ['49–60 Sek.','Persönliche Empfehlung geben und die Zuschauer nach ihren Erfahrungen am eigenen Gewässer fragen.']
+      ],
+      caption:'Barsch im Sommer: Mit diesem Wechsel bleibst du am Fisch.',
+      hashtags:'#Angeln #Barsch #Angeltipp #Sport',
+      time:'Samstag zwischen 07:00 und 09:00 Uhr'
+    }
+  };
+
+  function pageTitle(view){
+    return {
+      assistant:'CreatorFlow Assistant',
+      trends:'Aktuelle Trends',
+      calendar:'Content-Kalender',
+      saved:'Gespeicherte Ideen'
+    }[view] || 'CreatorFlow';
+  }
+
+  function showView(view, button){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('view-'+view).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    if(button) button.classList.add('active');
+    else {
+      const found=document.querySelector('.nav-btn[data-view="'+view+'"]');
+      if(found) found.classList.add('active');
+    }
+    document.getElementById('pageTitle').textContent=pageTitle(view);
+    closeNotifications();
+  }
+
+  function showViewByName(view){ showView(view,null); }
+
+  function newContent(){
+    showViewByName('assistant');
+    document.getElementById('assistantHome').style.display='block';
+    document.getElementById('chatWrap').style.display='none';
+    document.getElementById('promptInput').value='';
+    document.getElementById('assistantScroll').scrollTop=0;
+    state.currentPackage=null;
+  }
+
+  function runCustom(text){
+    document.getElementById('promptInput').value=text;
+    sendPrompt();
+  }
+
+  function sendPrompt(){
+    const input=document.getElementById('promptInput');
+    const text=input.value.trim() || 'Finde den relevantesten aktuellen Trend für mein Profil.';
+    input.value='';
+    showViewByName('assistant');
+    document.getElementById('assistantHome').style.display='none';
+    document.getElementById('chatWrap').style.display='block';
+    document.getElementById('userMessage').textContent=text;
+    document.getElementById('assistantMessage').innerHTML='<div class="loading"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+
+    setTimeout(()=>{
+      packages.custom = buildPackageFromPrompt(text);
+      renderPackage('custom');
+    },720);
+  }
+
+  function normalizePrompt(text){
+    return text
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^\p{L}\p{N}\s-]/gu,' ')
+      .replace(/\s+/g,' ')
+      .trim();
+  }
+
+  function titleCaseTopic(topic){
+    return topic
+      .split(' ')
+      .filter(Boolean)
+      .slice(0,9)
+      .map((word,index)=>{
+        const lower=word.toLowerCase();
+        const keepLower=['zur','zum','zu','der','die','das','in','im','auf','mit','und','von','für','bezug'];
+        if(index>0 && keepLower.includes(lower)) return lower;
+        return word.charAt(0).toUpperCase()+word.slice(1);
+      })
+      .join(' ');
+  }
+
+  function extractTopic(original){
+    let topic=original
+      .replace(/^(bitte\s+)?(gib|gebt|erstelle|mach|entwickle|finde|generiere)\s+(mir\s+)?/i,'')
+      .replace(/^(eine\s+|ein\s+)?(content[- ]?idee|idee|content[- ]?paket|videoidee)\s+(zu|zur|zum|über|uber|für|fur)\s+/i,'')
+      .replace(/^(zu|zur|zum|über|uber|für|fur)\s+/i,'')
+      .replace(/[.!?]+$/,'')
+      .trim();
+
+    if(!topic) topic='ein aktuelles Fußballthema';
+    return topic;
+  }
+
+  function hashtagsFromTopic(topic){
+    const clean=topic
+      .replace(/[^\p{L}\p{N}\s]/gu,' ')
+      .split(/\s+/)
+      .filter(w=>w.length>3)
+      .filter(w=>!['bitte','content','idee','bezug','einen','einer','eines','über','zur','zum','diese','dieser','dieses'].includes(w.toLowerCase()))
+      .slice(0,3)
+      .map(w=>'#'+w.charAt(0).toUpperCase()+w.slice(1));
+    return [...new Set(clean)].join(' ');
+  }
+
+  function buildPackageFromPrompt(original){
+    const normalized=normalizePrompt(original);
+    const topic=extractTopic(original);
+    const platform=document.getElementById('platformSelect').value;
+
+    if(normalized.includes('turkei') && (normalized.includes('wm') || normalized.includes('weltmeisterschaft'))){
+      return {
+        query:original,
+        title:'Die Türkei bei der WM 2026',
+        trend:'Das Thema verbindet die starke emotionale Bindung türkischer Fans mit der Frage, was der WM-Auftritt über Entwicklung, Spielidee und die nächste Generation aussagt.',
+        relevance:'96 %',
+        hook:'„Über die Türkei bei dieser WM wird viel emotional gesprochen – aber sportlich ist ein anderer Punkt viel wichtiger.“',
+        tone:'Sachlich, nahbar und meinungsstark. Die emotionale Bedeutung für die Fans anerkennen, anschließend aber klar zwischen Erwartung, Leistung und langfristiger Entwicklung unterscheiden.',
+        script:[
+          ['0–5 Sek.','„Über die Türkei bei dieser WM wird viel emotional gesprochen – aber sportlich ist ein anderer Punkt viel wichtiger.“'],
+          ['6–16 Sek.','Mit der großen Erwartungshaltung einsteigen: Für viele Fans ist eine WM-Teilnahme mehr als nur ein Turnier, weil die Nationalmannschaft eine sehr junge und internationale Fanbasis verbindet.'],
+          ['17–29 Sek.','Den sportlichen Blick öffnen: Nicht nur einzelne Ergebnisse bewerten, sondern fragen, ob die Mannschaft eine klare Spielidee, mutige Ballbesitzphasen und verlässliche Abläufe gegen stärkere Gegner zeigt.'],
+          ['30–42 Sek.','Die zentrale These formulieren: Das größte Potenzial liegt in der Verbindung aus technisch starken jungen Spielern und einer klareren Rollenverteilung innerhalb der Mannschaft.'],
+          ['43–53 Sek.','Eigene Einordnung geben: Ein gutes Turnier darf nicht nur an einer Runde gemessen werden. Entscheidend ist, ob aus einzelnen starken Momenten dauerhaftes internationales Niveau entsteht.'],
+          ['54–60 Sek.','Community aktivieren: „Was ist für euch bei der Türkei wichtiger: das Ergebnis dieser WM oder die Entwicklung der nächsten Jahre?“']
+        ],
+        caption:'Die Türkei bei der WM 2026: Warum die wichtigste Frage über einzelne Ergebnisse hinausgeht.',
+        hashtags:'#Türkiye #WM2026 #MilliTakım #Fußballanalyse',
+        time:'Heute zwischen 19:00 und 21:00 Uhr',
+        platform
+      };
+    }
+
+    if(normalized.includes('messi')){
+      const p={...packages.messi}; p.query=original; p.platform=platform; return p;
+    }
+    if(normalized.includes('ronaldo') || normalized.includes('cristiano')){
+      const p={...packages.ronaldo}; p.query=original; p.platform=platform; return p;
+    }
+    if(normalized.includes('usa') || normalized.includes('amerika') || normalized.includes('vereinigte staaten')){
+      const p={...packages.usa}; p.query=original; p.platform=platform; return p;
+    }
+    if(normalized.includes('argentin')){
+      const p={...packages.argentina}; p.query=original; p.platform=platform; return p;
+    }
+    if(normalized.includes('angel') || normalized.includes('barsch') || normalized.includes('fischen')){
+      const p={...packages.angling}; p.query=original; p.platform=platform; return p;
+    }
+
+    const cleanTitle=titleCaseTopic(topic);
+    const tags=hashtagsFromTopic(topic);
+    const isQuestion=/\?|warum|wie|wieso|weshalb/.test(normalized);
+    const angle=isQuestion
+      ? 'eine klare Antwort auf die Leitfrage und eine nachvollziehbare Einordnung'
+      : 'einen überraschenden Einstieg, drei verständliche Kernpunkte und eine klare persönliche Bewertung';
+
+    return {
+      query:original,
+      title:cleanTitle || 'Individuelle Content-Idee',
+      trend:'CreatorFlow hat den eingegebenen Prompt thematisch ausgewertet und daraus einen passenden Kurzvideo-Ansatz für das aktive Sport- und Analyseprofil entwickelt.',
+      relevance:'93 %',
+      hook:`„Bei ${topic} sprechen gerade viele über das Offensichtliche – aber der entscheidende Punkt liegt woanders.“`,
+      tone:'Sachlich, direkt und meinungsstark. Das Thema verständlich einführen, einen klaren Mehrwert liefern und mit einer offenen Community-Frage enden.',
+      script:[
+        ['0–5 Sek.',`Direkter Einstieg: „Bei ${topic} sprechen gerade viele über das Offensichtliche – aber der entscheidende Punkt liegt woanders.“`],
+        ['6–16 Sek.',`Das Thema knapp einordnen: Worum geht es bei ${topic}, warum ist es gerade relevant und weshalb lohnt sich eine genauere Betrachtung?`],
+        ['17–29 Sek.',`Den ersten Kernpunkt erklären und einen konkreten Zusammenhang herstellen. Dabei nicht nur beschreiben, sondern zeigen, warum dieser Punkt für Zuschauer wichtig ist.`],
+        ['30–42 Sek.',`Eine zweite Perspektive oder einen verbreiteten Irrtum aufgreifen. Anschließend die eigene Einschätzung klar und nachvollziehbar formulieren.`],
+        ['43–53 Sek.',`Den praktischen oder sportlichen Ausblick geben: Was könnte als Nächstes passieren und welche Entwicklung sollte die Community beobachten?`],
+        ['54–60 Sek.',`Mit einer konkreten Frage abschließen: „Wie bewertet ihr ${topic} – und welchen Punkt habe ich noch nicht berücksichtigt?“`]
+      ],
+      caption:`${cleanTitle}: ${angle}.`,
+      hashtags:(tags ? tags+' ' : '')+'#CreatorFlow #KurzErklärt',
+      time:'Heute zwischen 18:30 und 20:30 Uhr',
+      platform
+    };
+  }
+
+  function openPackage(key){
+    state.currentPackage=key;
+    showViewByName('assistant');
+    document.getElementById('assistantHome').style.display='none';
+    document.getElementById('chatWrap').style.display='block';
+    document.getElementById('userMessage').textContent=packages[key].query;
+    document.getElementById('assistantMessage').innerHTML='<div class="loading"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+    setTimeout(()=>renderPackage(key),650);
+  }
+
+  function renderPackage(key){
+    state.currentPackage=key;
+    const p=packages[key];
+    const platform=p.platform || document.getElementById('platformSelect').value;
+    const rows=p.script.map(item=>`
+      <div class="script-row">
+        <div class="timecode">${item[0]}</div>
+        <div class="script-line">${item[1]}</div>
+      </div>`).join('');
+
+    document.getElementById('assistantMessage').innerHTML=`
+      <div class="trend-alert">
+        <div class="trend-alert-icon">↗</div>
+        <div><b>${key === "custom" ? "Aus deinem Prompt entwickelt" : "Proaktiv erkannter Anlass"} · ${p.relevance} Profilübereinstimmung</b><span>${p.trend}</span></div>
+      </div>
+      <div class="package">
+        <div class="package-head">
+          <div><b>${p.title}</b><small>${platform} · personalisiert anhand des Conan-Profils</small></div>
+          <span class="tag green">Bereit</span>
+        </div>
+        <div class="package-content">
+          <div class="package-section">
+            <div class="section-name">Hook</div>
+            <div>${p.hook}</div>
+          </div>
+          <div class="package-section">
+            <div class="section-name">Detailliertes 60-Sekunden-Skript</div>
+            <div class="script-list">${rows}</div>
+          </div>
+          <div class="package-section">
+            <div class="section-name">Sprachstil und Tonalität</div>
+            <div>${p.tone}</div>
+          </div>
+          <div class="package-grid">
+            <div class="package-section"><div class="section-name">Caption</div><div>${p.caption}</div></div>
+            <div class="package-section"><div class="section-name">Hashtags</div><div>${p.hashtags}</div></div>
+          </div>
+          <div class="package-section"><div class="section-name">Empfohlenes Posting-Fenster</div><div>${p.time}</div></div>
+        </div>
+        <div class="package-actions">
+          <button class="primary-btn" onclick="planCurrent()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4M16 3v4M4 9h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Im Kalender planen
+          </button>
+          <button class="secondary-btn" onclick="saveCurrent()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 4.5h12v16l-6-3.6-6 3.6v-16Z" stroke="currentColor" stroke-width="1.8"/></svg>
+            Speichern
+          </button>
+          <button class="secondary-btn" onclick="copyCurrent()">Text kopieren</button>
+          <button class="secondary-btn" onclick="alternativeCurrent()">Alternative generieren</button>
+        </div>
+      </div>`;
+    document.getElementById('assistantScroll').scrollTop=0;
+  }
+
+  function planCurrent(){
+    if(!state.currentPackage) return;
+    const p=packages[state.currentPackage];
+    const dayBodies=document.querySelectorAll('.day-body');
+    const target=dayBodies[Math.min(2,dayBodies.length-1)];
+    if(!document.getElementById('planned-'+state.currentPackage)){
+      const item=document.createElement('div');
+      item.className='calendar-item green';
+      item.id='planned-'+state.currentPackage;
+      item.innerHTML='<b>'+p.title+'</b><small>19:00 · '+document.getElementById('platformSelect').value+'</small>';
+      target.appendChild(item);
+    }
+    state.planned=true;
+    toast('Im Content-Kalender eingeplant');
+  }
+
+  function saveCurrent(){
+    if(!state.currentPackage) return;
+    const key=state.currentPackage;
+    const p=packages[key];
+    if(!document.getElementById('saved-'+key)){
+      const article=document.createElement('article');
+      article.className='saved-card glass-card';
+      article.id='saved-'+key;
+      article.innerHTML=`
+        <div><span class="tag blue">Neu gespeichert</span><span class="tag">Entwurf</span></div>
+        <h3>${p.title}</h3>
+        <p>${p.trend}</p>
+        <div class="saved-footer"><span style="font-size:10px;color:var(--muted)">Gerade eben</span><button onclick="openPackage('${key}')">Öffnen</button></div>`;
+      document.getElementById('savedGrid').prepend(article);
+    }
+    state.saved=true;
+    toast('Content-Idee gespeichert');
+  }
+
+  function copyCurrent(){
+    const p=packages[state.currentPackage];
+    if(!p) return;
+    const text=[p.hook,...p.script.map(x=>x[0]+' '+x[1]),p.caption,p.hashtags].join('\n\n');
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(()=>toast('Text in die Zwischenablage kopiert'));
+    }else{
+      const area=document.createElement('textarea');
+      area.value=text;document.body.appendChild(area);area.select();
+      try{document.execCommand('copy');toast('Text in die Zwischenablage kopiert')}catch(e){toast('Kopieren im Browser nicht verfügbar')}
+      area.remove();
+    }
+  }
+
+  function alternativeCurrent(){
+    if(!state.currentPackage) return;
+    const p=packages[state.currentPackage];
+    state.alternative++;
+    const original=p.hook;
+    const variants=[
+      '„Alle sprechen über den Rekord – aber der wichtigste Punkt geht dabei gerade unter.“',
+      '„Diese Zahl ist historisch. Noch beeindruckender ist allerdings, wie sie zustande gekommen ist.“',
+      '„Wir müssen über diesen Rekord sprechen, ohne wieder in dieselbe alte Debatte abzurutschen.“'
+    ];
+    p.hook=variants[state.alternative % variants.length];
+    renderPackage(state.currentPackage);
+    p.hook=original;
+    toast('Alternative Hook wurde generiert');
+  }
+
+  function toggleNotifications(){
+    document.getElementById('notificationPopover').classList.toggle('open');
+  }
+  function closeNotifications(){
+    document.getElementById('notificationPopover').classList.remove('open');
+  }
+
+  function openChannels(){
+    closeNotifications();
+    document.getElementById('channelModal').classList.add('open');
+  }
+  function closeChannels(){document.getElementById('channelModal').classList.remove('open')}
+  function closeModalFromBackdrop(e){if(e.target.id==='channelModal') closeChannels()}
+
+  let toastTimer;
+  function toast(message){
+    const el=document.getElementById('toast');
+    el.textContent=message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+  }
+
+
+  function formatGermanDate(date, options){
+    return new Intl.DateTimeFormat('de-DE', options).format(date);
+  }
+
+  function startOfWeekMonday(date){
+    const copy = new Date(date);
+    copy.setHours(12,0,0,0);
+    const day = copy.getDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    copy.setDate(copy.getDate() + diff);
+    return copy;
+  }
+
+  function updateDynamicDates(){
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+
+    const chip = document.getElementById('currentDateChip');
+    if(chip){
+      chip.textContent = formatGermanDate(today, {
+        weekday:'long',
+        day:'numeric',
+        month:'long',
+        year:'numeric'
+      }) + ' · WM-K.-o.-Phase';
+    }
+
+    const prototypeDate = document.getElementById('prototypeDate');
+    if(prototypeDate){
+      prototypeDate.textContent = formatGermanDate(today, {
+        day:'2-digit',
+        month:'2-digit',
+        year:'numeric'
+      });
+    }
+
+    const monday = startOfWeekMonday(today);
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+
+    const range = document.getElementById('calendarRange');
+    if(range){
+      const sameMonth = monday.getMonth() === sunday.getMonth();
+      const sameYear = monday.getFullYear() === sunday.getFullYear();
+
+      if(sameMonth && sameYear){
+        range.textContent =
+          monday.getDate() + '.–' + sunday.getDate() + '. ' +
+          formatGermanDate(sunday, {month:'long', year:'numeric'});
+      }else if(sameYear){
+        range.textContent =
+          monday.getDate() + '. ' + formatGermanDate(monday, {month:'long'}) +
+          ' – ' + sunday.getDate() + '. ' +
+          formatGermanDate(sunday, {month:'long', year:'numeric'});
+      }else{
+        range.textContent =
+          formatGermanDate(monday, {day:'numeric', month:'long', year:'numeric'}) +
+          ' – ' +
+          formatGermanDate(sunday, {day:'numeric', month:'long', year:'numeric'});
+      }
+    }
+
+    const dayNames = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+    const days = document.querySelectorAll('#calendarGrid .day');
+
+    days.forEach((dayEl, index)=>{
+      const date = new Date(monday);
+      date.setDate(monday.getDate() + index);
+
+      dayEl.classList.remove('today');
+      if(
+        date.getFullYear() === today.getFullYear() &&
+        date.getMonth() === today.getMonth() &&
+        date.getDate() === today.getDate()
+      ){
+        dayEl.classList.add('today');
+      }
+
+      const nameEl = dayEl.querySelector('.day-head b');
+      const dateEl = dayEl.querySelector('.day-head span');
+
+      if(nameEl) nameEl.textContent = dayNames[index];
+      if(dateEl){
+        const label = formatGermanDate(date, {day:'numeric', month:'long'});
+        dateEl.textContent = dayEl.classList.contains('today') ? label + ' · Heute' : label;
+      }
+    });
+  }
+
+  updateDynamicDates();
+
+  document.getElementById('promptInput').addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendPrompt()}
+  });
+
+  document.addEventListener('click',e=>{
+    const pop=document.getElementById('notificationPopover');
+    const notifButton=e.target.closest('[aria-label="Benachrichtigungen"]');
+    if(!pop.contains(e.target)&&!notifButton) closeNotifications();
+  });
+</script>
+</body>
+</html>
